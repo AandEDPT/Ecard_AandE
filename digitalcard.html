@@ -512,7 +512,7 @@
   </div>
 
   <!-- ======================================================================
-       BUREAU DIRECTORY & MANAGEMENT BAR (Shown at root URL or ?admin=1)
+       BUREAU DIRECTORY BAR (Clean UI: Add & Delete tucked inside Modals)
        ====================================================================== -->
   <div id="adminBar" class="hidden max-w-md mx-auto mb-3 animate-fade-up">
     <div class="action-panel rounded-2xl p-3.5">
@@ -521,18 +521,12 @@
           <span id="adminStaffCount" class="inline-flex items-center justify-center min-w-[28px] h-7 px-1.5 rounded-lg text-xs font-bold shrink-0 cta-primary">58</span>
           <div class="min-w-0">
             <div class="text-xs font-semibold truncate" style="color: var(--text-accent)">ทำเนียบบุคลากร สำนักวิเคราะห์และประเมินผล</div>
-            <div class="text-[11px] truncate tile-sub">เลือก เพิ่ม แก้ไข หรือลบบุคลากรได้ทันที</div>
+            <div class="text-[11px] truncate tile-sub">เลือกบุคลากรเพื่อเปิดนามบัตร คัดลอกลิงก์ หรือบันทึก QR</div>
           </div>
         </div>
-        <div class="flex items-center gap-1.5 shrink-0">
-          <button id="openAddStaffBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium flex items-center gap-1 shadow-sm transition active:scale-95">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
-            <span>เพิ่ม</span>
-          </button>
-          <button id="openDirectoryBtn" type="button" class="px-2.5 py-1.5 rounded-xl cta-primary text-xs font-medium">
-            ค้นหารายชื่อ
-          </button>
-        </div>
+        <button id="openDirectoryBtn" type="button" class="shrink-0 px-3 py-1.5 rounded-xl cta-primary text-xs font-medium">
+          ค้นหารายชื่อ
+        </button>
       </div>
 
       <div class="flex items-center gap-1.5">
@@ -542,19 +536,13 @@
         </button>
       </div>
 
-      <!-- Edit / Visibility & Delete Row (Grouped under Directory & E-Card Link) -->
-      <div class="mt-2.5 flex items-center gap-1.5">
-        <button id="openEditModalBtn" type="button" class="flex-1 min-w-0 py-2 px-3 rounded-xl border border-dashed text-xs font-medium flex items-center justify-center gap-1.5 transition opacity-90 hover:opacity-100" style="border-color: var(--cta-secondary-border); color: var(--text-muted)">
+      <!-- Customize & Visibility Settings Button -->
+      <div class="mt-2.5">
+        <button id="openEditModalBtn" type="button" class="w-full py-2 px-3 rounded-xl border border-dashed text-xs font-medium flex items-center justify-center gap-1.5 transition opacity-90 hover:opacity-100" style="border-color: var(--cta-secondary-border); color: var(--text-muted)">
           <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6h9.75M10.5 6a1.5 1.5 0 11-3 0m3 0a1.5 1.5 0 10-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-9.75 0h9.75" />
           </svg>
-          <span class="truncate">แก้ไขข้อมูล / เลือกข้อมูลที่แสดง</span>
-        </button>
-        <button id="quickDeleteStaffBtn" type="button" title="ลบรายชื่อที่เลือกอยู่" class="shrink-0 py-2 px-2.5 rounded-xl border border-rose-300/80 bg-rose-500/10 hover:bg-rose-500/20 text-rose-500 text-xs font-medium flex items-center justify-center gap-1 transition active:scale-95">
-          <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
-          </svg>
-          <span>ลบ</span>
+          <span class="truncate">แก้ไขข้อมูล / เลือกข้อมูลที่แสดงบนนามบัตร</span>
         </button>
       </div>
     </div>
@@ -1009,12 +997,16 @@
           </button>
         </div>
 
-        <!-- Collapsible Admin Permanent Export Section -->
+        <!-- Collapsible Roster & Admin Management Section -->
         <details id="adminExportDetails" class="pt-2 border-t border-slate-100">
           <summary class="text-[11px] font-medium text-slate-400 cursor-pointer select-none hover:text-slate-600">
-            สำหรับผู้ดูแลระบบ (ส่งออกข้อมูลเพื่ออัปเดตถาวรบน GitHub)
+            จัดการทำเนียบ (เพิ่มรายชื่อใหม่ / ส่งออกอัปเดตถาวร)
           </summary>
           <div class="mt-2.5 space-y-2">
+            <button id="editModalAddStaffBtn" type="button" class="w-full py-2.5 px-3 rounded-xl bg-[#EEF2FA] text-[#1B2B7B] border border-[#1B2B7B]/20 text-xs font-semibold hover:bg-[#E2E8F5] transition flex items-center justify-center gap-1.5">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+              <span>เพิ่มรายชื่อบุคลากรใหม่</span>
+            </button>
             <button id="exportUpdatedHtmlBtn" type="button" class="w-full py-2.5 px-3 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-semibold hover:bg-emerald-100 transition">
               ดาวน์โหลดไฟล์ index.html ที่อัปเดตข้อมูลแล้ว
             </button>
@@ -3801,7 +3793,7 @@
             <div class="flex items-center gap-1 shrink-0">
               <button type="button" data-id="${s.id}" class="dir-qr-btn px-2 py-1.5 rounded-xl bg-[#1B2B7B] text-white text-[11px] font-medium hover:bg-[#131F5C]">QR</button>
               <button type="button" data-id="${s.id}" class="dir-copy-btn px-2 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-[11px] font-medium hover:bg-slate-200">ลิงก์</button>
-              <button type="button" data-id="${s.id}" title="ลบรายชื่อนี้" class="dir-del-btn p-1.5 rounded-xl bg-rose-50 text-rose-500 hover:bg-rose-100 transition" aria-label="ลบ">
+              <button type="button" data-id="${s.id}" title="ลบรายชื่อนี้" class="dir-del-btn p-1.5 rounded-xl text-slate-400 hover:bg-rose-50 hover:text-rose-600 transition" aria-label="ลบ">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
                 </svg>
@@ -4076,11 +4068,8 @@
       document.getElementById("openAirdropBtn").addEventListener("click", openAirdropModal);
       document.getElementById("openQrBtn").addEventListener("click", openQrModal);
       document.getElementById("openEditModalBtn").addEventListener("click", openEditModal);
-      document.getElementById("openAddStaffBtn").addEventListener("click", openAddStaffModal);
+      document.getElementById("editModalAddStaffBtn").addEventListener("click", openAddStaffModal);
       document.getElementById("dirAddStaffBtn").addEventListener("click", openAddStaffModal);
-      document.getElementById("quickDeleteStaffBtn").addEventListener("click", () => {
-        if (currentStaff) requestDeleteStaff(currentStaff.id);
-      });
 
       document.getElementById("shareCardBtn").addEventListener("click", async () => {
         const shareUrl = buildStaffUrl(currentStaff);

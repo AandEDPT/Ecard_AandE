@@ -601,7 +601,7 @@
     <!-- 2. Main Action Panel -->
     <section class="action-panel rounded-2xl p-4 sm:p-5 space-y-3">
 
-      <!-- Primary CTA: Send E-Card via AirDrop / Quick Share -->
+      <!-- Primary CTA: 1-Tap Direct Quick Share (Android) / AirDrop (iOS) -->
       <button id="openAirdropBtn" type="button" class="cta-primary w-full py-3.5 px-4 rounded-2xl flex items-center justify-center gap-2.5 text-[15px] font-semibold">
         <span class="relative flex h-2.5 w-2.5 shrink-0">
           <span class="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75" style="background: var(--cta-dot-ping)"></span>
@@ -610,7 +610,7 @@
         <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M8.288 15.038a5.25 5.25 0 017.424 0M5.106 11.856c3.807-3.808 9.98-3.808 13.788 0M1.924 8.674c5.565-5.565 14.587-5.565 20.152 0M12.53 18.22l-.53.53-.53-.53a.75.75 0 011.06 0z" />
         </svg>
-        <span>ส่งรูปนามบัตร (AirDrop / Quick Share)</span>
+        <span id="mainQuickShareLabel">ส่งรูปนามบัตร (AirDrop / Quick Share)</span>
       </button>
 
       <!-- Secondary CTA: Show QR Code -->
@@ -635,13 +635,13 @@
         </div>
       </div>
 
-      <!-- Bottom Share Bar (2 Balanced Columns) -->
+      <!-- Bottom Utility Bar (Save Image + Copy Link — No Redundant Share Button) -->
       <div class="grid grid-cols-2 gap-2.5 pt-2 card-footer-line">
-        <button id="shareCardBtn" type="button" class="share-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-medium flex items-center justify-center gap-2 active:scale-95">
+        <button id="downloadCardDirectBtn" type="button" class="share-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-medium flex items-center justify-center gap-2 active:scale-95">
           <svg class="w-4 h-4 share-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M7.217 10.907a2.25 2.25 0 100 2.186m0-2.186c.18.324.283.696.283 1.093s-.103.77-.283 1.093m0-2.186l9.566-5.314m-9.566 7.5l9.566 5.314m0 0a2.25 2.25 0 103.935 2.186 2.25 2.25 0 00-3.935-2.186zm0-12.814a2.25 2.25 0 103.933-2.185 2.25 2.25 0 00-3.933 2.185z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
           </svg>
-          <span>แชร์นามบัตร</span>
+          <span>บันทึกรูปนามบัตร</span>
         </button>
 
         <button id="copyLinkBtn" type="button" class="share-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-medium flex items-center justify-center gap-2 active:scale-95">
@@ -722,56 +722,36 @@
         </div>
 
         <h3 id="airdropTitle" class="text-lg font-bold text-center text-white mb-1"></h3>
-        <p id="airdropSubtitle" class="text-xs text-slate-300 text-center mb-3.5">ส่งรูปนามบัตรความละเอียดสูงผ่าน AirDrop (iOS) หรือ Quick Share (Android)</p>
+        <p id="airdropSubtitle" class="text-xs text-slate-300 text-center mb-3.5">ส่งรูปนามบัตรความละเอียดสูงผ่าน Quick Share หรือ AirDrop</p>
 
         <div class="rounded-2xl overflow-hidden border border-white/20 shadow-2xl bg-slate-900">
           <img id="airdropCardPreviewImg" alt="รูปนามบัตรดิจิทัล" class="savable-card-img w-full h-auto block" />
         </div>
 
-        <!-- Android In-App Browser Notice (Shown only inside Facebook / Messenger / LINE on Android) -->
-        <div id="androidInAppNotice" class="hidden mt-3.5 p-3 rounded-2xl bg-amber-500/15 border border-amber-400/35 text-amber-100">
-          <div class="text-xs font-semibold text-amber-200 mb-1">เปิดผ่านเบราว์เซอร์ในแอป (Facebook / LINE)</div>
-          <p class="text-[11px] text-amber-100/90 leading-relaxed mb-2.5">
-            ระบบของแอปนี้จำกัดการเรียกใช้ <strong>Quick Share</strong> และดาวน์โหลดไฟล์ กรุณาเปิดใน Chrome เพื่อส่งผ่าน Quick Share ได้ทันที
-          </p>
-          <a id="openInChromeBtn" href="#" class="w-full py-2.5 px-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold flex items-center justify-center gap-1.5 shadow transition active:scale-95">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <div class="mt-4 space-y-2.5">
+          <!-- Shown ONLY inside Android In-App Browsers (Facebook / Messenger / LINE) -->
+          <a id="openInChromeBtn" href="#" class="hidden w-full py-3.5 px-4 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-sm font-bold flex items-center justify-center gap-2 shadow-lg transition active:scale-95">
+            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
             </svg>
-            <span>เปิดใน Google Chrome เพื่อใช้ Quick Share</span>
+            <span>เปิดใน Chrome เพื่อส่ง Quick Share</span>
           </a>
-        </div>
 
-        <div class="mt-4 space-y-2.5">
+          <!-- Shown in regular mobile browsers (Chrome / Safari) -->
           <button id="airdropNativeShareBtn" type="button" class="cta-primary w-full py-3.5 px-4 rounded-2xl text-sm font-semibold flex items-center justify-center gap-2 shadow-lg">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M8.288 15.038a5.25 5.25 0 017.424 0M5.106 11.856c3.807-3.808 9.98-3.808 13.788 0M1.924 8.674c5.565-5.565 14.587-5.565 20.152 0M12.53 18.22l-.53.53-.53-.53a.75.75 0 011.06 0z" />
             </svg>
-            <span id="airdropShareLabel">ส่งผ่าน AirDrop / Quick Share</span>
+            <span id="airdropShareLabel">ส่งผ่าน Quick Share / AirDrop</span>
           </button>
 
+          <!-- Clean Save Image Button -->
           <button id="airdropDownloadPngBtn" type="button" class="w-full py-2.5 px-4 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 text-white text-xs sm:text-sm font-medium flex items-center justify-center gap-2 transition active:scale-95">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
             </svg>
             <span>บันทึกรูปนามบัตร</span>
           </button>
-        </div>
-
-        <div class="mt-4 pt-3.5 border-t border-white/10">
-          <div class="text-[11px] font-medium text-slate-300 mb-2">ลิงก์เว็บนามบัตรประจำตัว</div>
-          <div class="flex items-center gap-1.5 bg-slate-900/80 border border-white/10 rounded-xl px-3 py-2 text-[11px] text-sky-300 font-mono truncate mb-2.5" id="airdropWebUrlDisplay"></div>
-          <div class="grid grid-cols-3 gap-2">
-            <a id="airdropOpenWebBtn" href="#" target="_blank" rel="noopener" class="py-2 px-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-[11px] font-medium text-center transition">
-              เปิดลิงก์เว็บ
-            </a>
-            <button id="airdropCopyWebBtn" type="button" class="py-2 px-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-[11px] font-medium text-center transition">
-              คัดลอกลิงก์
-            </button>
-            <button id="airdropOpenECardBtn" type="button" class="py-2 px-2 rounded-xl bg-[#C8A24B]/25 hover:bg-[#C8A24B]/35 border border-[#C8A24B]/40 text-amber-200 text-[11px] font-medium text-center transition">
-              เปิดหน้า E-Card
-            </button>
-          </div>
         </div>
       </div>
     </div>
@@ -3450,6 +3430,47 @@
       setTimeout(() => URL.revokeObjectURL(url), 4000);
     }
 
+    function canShareImageFile() {
+      if (!cachedCardFile || typeof navigator.share !== "function") return false;
+      try {
+        return !navigator.canShare || navigator.canShare({ files: [cachedCardFile] });
+      } catch (e) {
+        return false;
+      }
+    }
+
+    async function triggerQuickShareOrAirdrop() {
+      // In Android In-App Browsers (Facebook / Messenger / LINE), WebView blocks file sharing:
+      // show the clean modal with a single "Open in Chrome" button.
+      if (isAndroidDevice() && isInAppBrowser()) {
+        await openAirdropModal();
+        return;
+      }
+
+      if (!cachedCardFile || !cachedCardBlob) {
+        await renderOfficialECardPng(currentStaff);
+      }
+
+      // 1-Tap Direct Quick Share (Android) / AirDrop (iOS) without intermediate modal!
+      if (canShareImageFile()) {
+        try {
+          const sharePayload = isIOSDevice()
+            ? { files: [cachedCardFile] }
+            : {
+                files: [cachedCardFile],
+                title: `นามบัตร ${currentStaff.cardNameTh || currentStaff.nameTh}`
+              };
+          await navigator.share(sharePayload);
+          return;
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
+        }
+      }
+
+      // Fallback (e.g., Desktop browser): show preview & download modal
+      await openAirdropModal();
+    }
+
     async function saveOrShareECardImage(preferNativeShare = false) {
       if (!cachedCardBlob || !cachedCardDataUrl) {
         await renderOfficialECardPng(currentStaff);
@@ -3458,32 +3479,24 @@
       const safeFileName = `ECard_${(currentStaff.cardNameTh || currentStaff.nameTh).replace(/\s+/g, "_")}.png`;
       const useShareSheet = preferNativeShare || isIOSDevice();
 
-      if (useShareSheet && cachedCardFile && navigator.share) {
-        let canShareFiles = false;
+      if (useShareSheet && canShareImageFile()) {
         try {
-          canShareFiles = !navigator.canShare || navigator.canShare({ files: [cachedCardFile] });
-        } catch (e) {
-          canShareFiles = false;
-        }
-
-        if (canShareFiles) {
-          try {
-            const sharePayload = isIOSDevice()
-              ? { files: [cachedCardFile] }
-              : {
-                  files: [cachedCardFile],
-                  title: `นามบัตร ${currentStaff.cardNameTh || currentStaff.nameTh}`
-                };
-            await navigator.share(sharePayload);
-            return;
-          } catch (err) {
-            if (err && err.name === "AbortError") return;
-          }
+          const sharePayload = isIOSDevice()
+            ? { files: [cachedCardFile] }
+            : {
+                files: [cachedCardFile],
+                title: `นามบัตร ${currentStaff.cardNameTh || currentStaff.nameTh}`
+              };
+          await navigator.share(sharePayload);
+          return;
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
         }
       }
 
       if (isInAppBrowser()) {
-        showToast("แตะค้างที่รูปนามบัตรด้านบน แล้วเลือก 'บันทึกรูปภาพ' ได้ทันที");
+        await openEcardModal();
+        showToast("แตะค้างที่รูปนามบัตร แล้วเลือก 'บันทึกรูปภาพ' ได้ทันที");
         return;
       }
 
@@ -3677,34 +3690,42 @@
     async function openAirdropModal() {
       const modal = document.getElementById("airdropModal");
       document.getElementById("airdropTitle").textContent = currentStaff.cardNameTh || currentStaff.nameTh;
+      const subEl = document.getElementById("airdropSubtitle");
+      const shareBtn = document.getElementById("airdropNativeShareBtn");
       const shareLabel = document.getElementById("airdropShareLabel");
-      if (shareLabel) {
-        shareLabel.textContent = isIOSDevice()
-          ? "ส่งผ่าน AirDrop / แชร์รูปทันที"
-          : isAndroidDevice()
-            ? "ส่งผ่าน Quick Share / แชร์รูปทันที"
-            : "ส่งผ่าน AirDrop / Quick Share";
-      }
-
-      const webUrl = buildStaffUrl(currentStaff);
-      document.getElementById("airdropWebUrlDisplay").textContent = webUrl;
-      document.getElementById("airdropOpenWebBtn").href = webUrl;
-
-      const noticeBox = document.getElementById("androidInAppNotice");
       const chromeBtn = document.getElementById("openInChromeBtn");
-      if (noticeBox && chromeBtn) {
-        if (isAndroidDevice() && isInAppBrowser()) {
+
+      const dataUrl = await renderOfficialECardPng(currentStaff);
+      document.getElementById("airdropCardPreviewImg").src = dataUrl;
+
+      if (isAndroidDevice() && isInAppBrowser()) {
+        // Inside Facebook / Messenger / LINE on Android: show ONLY the single "Open in Chrome" CTA
+        if (subEl) subEl.textContent = "เปิดใน Google Chrome เพื่อส่งผ่าน Quick Share ได้ทันที";
+        if (chromeBtn) {
           chromeBtn.href = buildAndroidChromeIntentUrl(buildStaffUrl(currentStaff, "drop"));
-          noticeBox.classList.remove("hidden");
+          chromeBtn.classList.remove("hidden");
+        }
+        if (shareBtn) shareBtn.classList.add("hidden");
+      } else {
+        if (chromeBtn) chromeBtn.classList.add("hidden");
+        if (canShareImageFile()) {
+          if (subEl) {
+            subEl.textContent = isIOSDevice()
+              ? "แตะปุ่มด้านล่างเพื่อส่งผ่าน AirDrop ทันที"
+              : "แตะปุ่มด้านล่างเพื่อส่งผ่าน Quick Share ทันที";
+          }
+          if (shareLabel) {
+            shareLabel.textContent = isIOSDevice() ? "ส่งผ่าน AirDrop ทันที" : "ส่งผ่าน Quick Share ทันที";
+          }
+          if (shareBtn) shareBtn.classList.remove("hidden");
         } else {
-          noticeBox.classList.add("hidden");
+          // Desktop fallback: hide unsupported native file-share button, leave clean Save PNG button
+          if (subEl) subEl.textContent = "บันทึกรูปนามบัตรความละเอียดสูงลงเครื่อง";
+          if (shareBtn) shareBtn.classList.add("hidden");
         }
       }
 
       modal.classList.remove("hidden");
-
-      const dataUrl = await renderOfficialECardPng(currentStaff);
-      document.getElementById("airdropCardPreviewImg").src = dataUrl;
       if (navigator.vibrate) try { navigator.vibrate([25, 35, 25]); } catch (e) {}
     }
     function closeAirdropModal() {
@@ -4032,7 +4053,7 @@
         docClone.setAttribute("data-theme", "minimal");
 
         // Clean runtime UI state on the clone before serializing
-        ["adminBar", "qrModal", "airdropModal", "ecardModal", "directoryModal", "editModal", "confirmModal", "androidInAppNotice", "ecardOpenInChromeBtn"].forEach(id => {
+        ["adminBar", "qrModal", "airdropModal", "ecardModal", "directoryModal", "editModal", "confirmModal", "openInChromeBtn", "ecardOpenInChromeBtn"].forEach(id => {
           const el = docClone.querySelector(`#${id}`);
           if (el) el.classList.add("hidden");
         });
@@ -4118,30 +4139,24 @@
         refreshAdminViews();
       }
 
-      // Main Buttons
-      document.getElementById("openAirdropBtn").addEventListener("click", openAirdropModal);
+      // Device-adaptive Primary Button Label (No redundant text)
+      const mainQsLabel = document.getElementById("mainQuickShareLabel");
+      if (mainQsLabel) {
+        mainQsLabel.textContent = isAndroidDevice()
+          ? "ส่งรูปนามบัตร (Quick Share)"
+          : isIOSDevice()
+            ? "ส่งรูปนามบัตร (AirDrop)"
+            : "ส่งรูปนามบัตร (AirDrop / Quick Share)";
+      }
+
+      // Main Buttons (1-Tap Quick Share / AirDrop)
+      document.getElementById("openAirdropBtn").addEventListener("click", triggerQuickShareOrAirdrop);
       document.getElementById("openQrBtn").addEventListener("click", openQrModal);
       document.getElementById("openEditModalBtn").addEventListener("click", openEditModal);
       document.getElementById("editModalAddStaffBtn").addEventListener("click", openAddStaffModal);
       document.getElementById("dirAddStaffBtn").addEventListener("click", openAddStaffModal);
 
-      document.getElementById("shareCardBtn").addEventListener("click", async () => {
-        const shareUrl = buildStaffUrl(currentStaff);
-        if (navigator.share) {
-          try {
-            await navigator.share({
-              title: `นามบัตร ${currentStaff.cardNameTh || currentStaff.nameTh}`,
-              text: `${currentStaff.cardNameTh || currentStaff.nameTh} — ${currentStaff.positionTh} ${AGENCY_CONFIG.deptTh}`,
-              url: shareUrl
-            });
-            return;
-          } catch (e) {
-            if (e && e.name === "AbortError") return;
-          }
-        }
-        const ok = await copyTextToClipboard(shareUrl);
-        showToast(ok ? "คัดลอกลิงก์นามบัตรเรียบร้อยแล้ว" : "ไม่สามารถแชร์ได้");
-      });
+      document.getElementById("downloadCardDirectBtn").addEventListener("click", () => saveOrShareECardImage(false));
 
       document.getElementById("copyLinkBtn").addEventListener("click", async () => {
         const ok = await copyTextToClipboard(buildStaffUrl(currentStaff));
@@ -4155,19 +4170,11 @@
       document.getElementById("tabQrVcard").addEventListener("click", () => { currentQrMode = "vcard"; refreshQrModal(); });
       document.getElementById("downloadQrBtn").addEventListener("click", downloadLabeledQrPng);
 
-      // AirDrop Modal Events
+      // AirDrop / Quick Share Modal Events
       document.getElementById("closeAirdropBtn").addEventListener("click", closeAirdropModal);
       document.getElementById("airdropModal").addEventListener("click", (e) => { if (e.target.id === "airdropModal") closeAirdropModal(); });
       document.getElementById("airdropNativeShareBtn").addEventListener("click", () => saveOrShareECardImage(true));
       document.getElementById("airdropDownloadPngBtn").addEventListener("click", () => saveOrShareECardImage(false));
-      document.getElementById("airdropCopyWebBtn").addEventListener("click", async () => {
-        const ok = await copyTextToClipboard(buildStaffUrl(currentStaff));
-        showToast(ok ? "คัดลอกลิงก์เว็บนามบัตรเรียบร้อยแล้ว" : "คัดลอกไม่สำเร็จ");
-      });
-      document.getElementById("airdropOpenECardBtn").addEventListener("click", () => {
-        closeAirdropModal();
-        openEcardModal();
-      });
 
       // E-Card Modal Events (?card=1)
       document.getElementById("closeEcardBtn").addEventListener("click", closeEcardModal);

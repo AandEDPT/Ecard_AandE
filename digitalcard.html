@@ -728,6 +728,20 @@
           <img id="airdropCardPreviewImg" alt="รูปนามบัตรดิจิทัล" class="savable-card-img w-full h-auto block" />
         </div>
 
+        <!-- Android In-App Browser Notice (Shown only inside Facebook / Messenger / LINE on Android) -->
+        <div id="androidInAppNotice" class="hidden mt-3.5 p-3 rounded-2xl bg-amber-500/15 border border-amber-400/35 text-amber-100">
+          <div class="text-xs font-semibold text-amber-200 mb-1">เปิดผ่านเบราว์เซอร์ในแอป (Facebook / LINE)</div>
+          <p class="text-[11px] text-amber-100/90 leading-relaxed mb-2.5">
+            ระบบของแอปนี้จำกัดการเรียกใช้ <strong>Quick Share</strong> และดาวน์โหลดไฟล์ กรุณาเปิดใน Chrome เพื่อส่งผ่าน Quick Share ได้ทันที
+          </p>
+          <a id="openInChromeBtn" href="#" class="w-full py-2.5 px-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold flex items-center justify-center gap-1.5 shadow transition active:scale-95">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
+            </svg>
+            <span>เปิดใน Google Chrome เพื่อใช้ Quick Share</span>
+          </a>
+        </div>
+
         <div class="mt-4 space-y-2.5">
           <button id="airdropNativeShareBtn" type="button" class="cta-primary w-full py-3.5 px-4 rounded-2xl text-sm font-semibold flex items-center justify-center gap-2 shadow-lg">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -790,6 +804,13 @@
       <p id="ecardPlatformTip" class="text-[11px] text-sky-300/90 text-center mt-2.5">
         แตะค้างที่รูปด้านบนเพื่อ "บันทึกลงแอปรูปภาพ" ได้โดยตรง
       </p>
+
+      <a id="ecardOpenInChromeBtn" href="#" class="hidden mt-3.5 w-full py-3 px-4 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 shadow-lg transition active:scale-95">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
+        </svg>
+        <span>เปิดใน Google Chrome เพื่อบันทึกรูปทันที</span>
+      </a>
 
       <button id="ecardSaveBtn" type="button" class="mt-4 cta-primary w-full py-3.5 px-4 rounded-2xl text-sm sm:text-[15px] font-semibold flex items-center justify-center gap-2 shadow-lg">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -1046,8 +1067,8 @@
   </div>
 
   <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[70] pointer-events-none opacity-0 translate-y-3 transition-all duration-300 max-w-[92vw]">
-    <div id="toastInner" class="text-xs sm:text-sm font-medium px-4 py-2.5 rounded-full shadow-xl border border-white/15 text-center" style="background: var(--toast-bg); color: var(--toast-text)"></div>
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[70] pointer-events-none opacity-0 translate-y-3 transition-all duration-300 w-max max-w-[90vw]">
+    <div id="toastInner" class="text-xs sm:text-sm font-medium px-4 py-2.5 rounded-2xl shadow-2xl border border-white/20 text-center leading-snug" style="background: var(--toast-bg); color: var(--toast-text)"></div>
   </div>
 
   <!-- Hidden High-Res Canvas for Official DPT Business Card (1200 x 700 px) -->
@@ -2494,6 +2515,17 @@
       return /Line\/|FBAN|FBAV|Instagram|MicroMessenger/i.test(ua);
     }
 
+    function buildAndroidChromeIntentUrl(targetUrl) {
+      try {
+        const u = new URL(targetUrl);
+        const pathAndQuery = u.host + u.pathname + u.search + u.hash;
+        const fallbackEncoded = encodeURIComponent(targetUrl);
+        return `intent://${pathAndQuery}#Intent;scheme=${u.protocol.replace(":", "")};package=com.android.chrome;S.browser_fallback_url=${fallbackEncoded};end`;
+      } catch (e) {
+        return targetUrl;
+      }
+    }
+
     function getBaseUrl() {
       const loc = window.location;
       if (loc.protocol === "http:" || loc.protocol === "https:") {
@@ -3657,6 +3689,18 @@
       const webUrl = buildStaffUrl(currentStaff);
       document.getElementById("airdropWebUrlDisplay").textContent = webUrl;
       document.getElementById("airdropOpenWebBtn").href = webUrl;
+
+      const noticeBox = document.getElementById("androidInAppNotice");
+      const chromeBtn = document.getElementById("openInChromeBtn");
+      if (noticeBox && chromeBtn) {
+        if (isAndroidDevice() && isInAppBrowser()) {
+          chromeBtn.href = buildAndroidChromeIntentUrl(buildStaffUrl(currentStaff, "drop"));
+          noticeBox.classList.remove("hidden");
+        } else {
+          noticeBox.classList.add("hidden");
+        }
+      }
+
       modal.classList.remove("hidden");
 
       const dataUrl = await renderOfficialECardPng(currentStaff);
@@ -3676,6 +3720,16 @@
           ? 'แตะค้างที่รูปด้านบนเพื่อ "บันทึกลงแอปรูปภาพ" หรือกดปุ่มด้านล่าง'
           : 'กดปุ่มด้านล่างเพื่อบันทึกรูปลงแกลเลอรี หรือแตะค้างที่รูปภาพ';
       }
+      const ecardChromeBtn = document.getElementById("ecardOpenInChromeBtn");
+      if (ecardChromeBtn) {
+        if (isAndroidDevice() && isInAppBrowser()) {
+          ecardChromeBtn.href = buildAndroidChromeIntentUrl(buildStaffUrl(currentStaff, "card"));
+          ecardChromeBtn.classList.remove("hidden");
+        } else {
+          ecardChromeBtn.classList.add("hidden");
+        }
+      }
+
       modal.classList.remove("hidden");
       const dataUrl = await renderOfficialECardPng(currentStaff);
       document.getElementById("ecardPreviewImg").src = dataUrl;
@@ -3978,7 +4032,7 @@
         docClone.setAttribute("data-theme", "minimal");
 
         // Clean runtime UI state on the clone before serializing
-        ["adminBar", "qrModal", "airdropModal", "ecardModal", "directoryModal", "editModal", "confirmModal"].forEach(id => {
+        ["adminBar", "qrModal", "airdropModal", "ecardModal", "directoryModal", "editModal", "confirmModal", "androidInAppNotice", "ecardOpenInChromeBtn"].forEach(id => {
           const el = docClone.querySelector(`#${id}`);
           if (el) el.classList.add("hidden");
         });

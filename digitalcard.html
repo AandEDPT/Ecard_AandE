@@ -2824,6 +2824,9 @@
       if (!document.getElementById("ecardModal").classList.contains("hidden")) {
         openEcardModal().catch(() => {});
       }
+      if (!document.getElementById("airdropModal").classList.contains("hidden")) {
+        openAirdropModal().catch(() => {});
+      }
     }
 
     async function fetchWithTimeout(url, options, timeoutMs = 10000) {
@@ -4507,9 +4510,6 @@
         refreshAdminViews();
       }
 
-      // ดึงข้อมูลล่าสุดจากระบบกลาง (Google Sheets) เพื่อให้ทุกเครื่องเห็นข้อมูลที่อัปเดตล่าสุดตรงกัน
-      await syncFromCloud(uParam || (currentStaff && currentStaff.id));
-
       // Device-adaptive Primary Button Label (No redundant text)
       const mainQsLabel = document.getElementById("mainQuickShareLabel");
       if (mainQsLabel) {
@@ -4785,10 +4785,40 @@
         if (typeof fn === "function") fn();
       });
 
+      // กดที่ป้ายสถานะออนไลน์เพื่อดึงข้อมูลล่าสุดด้วยตนเองได้ทันที
+      const cloudBadgeEl = document.getElementById("cloudStatusBadge");
+      if (cloudBadgeEl) {
+        cloudBadgeEl.style.cursor = "pointer";
+        cloudBadgeEl.title = "แตะเพื่ออัปเดตข้อมูลล่าสุดจากระบบกลาง";
+        cloudBadgeEl.addEventListener("click", async () => {
+          if (!isCloudSyncEnabled() || isCloudBusy) return;
+          const ok = await syncFromCloud(currentStaff && currentStaff.id);
+          showToast(ok ? "อัปเดตข้อมูลล่าสุดจากระบบกลางแล้ว" : "ไม่สามารถเชื่อมต่อระบบกลางได้");
+        });
+      }
+
+      // เมื่อเปิดกลับมาที่หน้าเว็บอีกครั้ง ให้ดึงข้อมูลล่าสุดจากระบบกลางอัตโนมัติ (เฉพาะตอนไม่ได้เปิดหน้าต่างแก้ไขอยู่)
+      let lastVisibilitySyncTs = Date.now();
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState !== "visible") return;
+        if (!isCloudSyncEnabled() || isCloudBusy) return;
+        const editOpen = !document.getElementById("editModal").classList.contains("hidden");
+        if (editOpen) return;
+        if (Date.now() - lastVisibilitySyncTs > 15000) {
+          lastVisibilitySyncTs = Date.now();
+          syncFromCloud(currentStaff && currentStaff.id).catch(() => {});
+        }
+      });
+
+      // ดึงข้อมูลล่าสุดจากระบบกลาง (Google Sheets) เพื่อให้ทุกเครื่องเห็นข้อมูลที่อัปเดตล่าสุดตรงกัน
+      const syncPromise = syncFromCloud(uParam || (currentStaff && currentStaff.id));
+
       // Auto-trigger E-Card Mode (?card=1) or NFC Drop Mode (?drop=1)
       if (cardParam) {
+        await syncPromise;
         await openEcardModal();
       } else if (dropParam) {
+        await syncPromise;
         await openAirdropModal();
       }
     });

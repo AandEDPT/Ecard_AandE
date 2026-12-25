@@ -2,21 +2,21 @@
   "name": "นามบัตรดิจิทัล สำนักวิเคราะห์และประเมินผล",
   "short_name": "E-Card สวป.",
   "description": "ระบบนามบัตรอิเล็กทรอนิกส์ กรมโยธาธิการและผังเมือง",
-  "start_url": "./digitalcard.html",
-  "scope": "./",
+  "start_url": "/Ecard_AandE/digitalcard.html",
+  "scope": "/Ecard_AandE/",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#EEF3FA",
   "theme_color": "#1B2B7B",
   "icons": [
     {
-      "src": "./icon-192.png",
+      "src": "/Ecard_AandE/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "./icon-512.png",
+      "src": "/Ecard_AandE/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"

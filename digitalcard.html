@@ -576,7 +576,7 @@
       color: #F8FAFC;
       opacity: 1;
       visibility: visible;
-      transition: opacity 0.32s ease, visibility 0.32s ease;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
     }
     #appSplash.splash-hidden {
       opacity: 0;
@@ -669,7 +669,7 @@
         if (sp && !sp.classList.contains("splash-hidden")) {
           sp.classList.add("splash-hidden");
         }
-      }, 3500);
+      }, 4500);
     })();
   </script>
 
@@ -3680,11 +3680,10 @@
       } catch (e) {}
     }
 
-    function hideAppSplash(immediate = false) {
+    function hideAppSplash(minShowMs = 1200) {
       const sp = document.getElementById("appSplash");
       if (!sp || sp.classList.contains("splash-hidden")) return;
       const elapsed = Date.now() - (window.__splashStart || 0);
-      const minShowMs = immediate ? 0 : 380;
       const wait = Math.max(0, minShowMs - elapsed);
       setTimeout(() => {
         sp.classList.add("splash-hidden");
@@ -5005,7 +5004,7 @@
       if (cardParam) {
         document.title = `${currentStaff.cardNameTh || currentStaff.nameTh} | ${AGENCY_CONFIG.deptTh}`;
         await openEcardModal();
-        hideAppSplash(true);
+        hideAppSplash(450);
         // ถ้าฟอนต์ Sarabun เพิ่งโหลดเสร็จทีหลัง ให้วาดภาพคมชัดอัปเดตใหม่อัตโนมัติแบบเนียนๆ
         if (document.fonts && document.fonts.ready) {
           document.fonts.ready.then(() => {
@@ -5015,9 +5014,9 @@
         }
       } else if (dropParam) {
         await openAirdropModal();
-        hideAppSplash(true);
+        hideAppSplash(450);
       } else {
-        hideAppSplash(false);
+        hideAppSplash(1200);
       }
 
       // ปล่อยให้ syncPromise ทำงานเบื้องหลังต่อจนจบ

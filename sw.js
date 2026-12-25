@@ -1,4 +1,4 @@
-const CACHE_NAME = "ecard-aande-v2";
+const CACHE_NAME = "ecard-aande-v3";
 const CORE_ASSETS = [
   "./digitalcard.html",
   "./manifest.json",
@@ -22,7 +22,6 @@ self.addEventListener("activate", (event) => {
   self.clients.claim();
 });
 
-// ดึงข้อมูลล่าสุดจากเน็ตก่อนเสมอ (Network-First) หากไม่มีเน็ตค่อยดึงจากแคช
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
   if (!event.request.url.startsWith(self.location.origin)) return;
@@ -30,10 +29,14 @@ self.addEventListener("fetch", (event) => {
   event.respondWith(
     fetch(event.request)
       .then((res) => {
-        const clone = res.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+        if (res && res.ok) {
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+        }
         return res;
       })
-      .catch(() => caches.match(event.request))
+      .catch(() =>
+        caches.match(event.request).then((cached) => cached || caches.match("./digitalcard.html"))
+      )
   );
 });

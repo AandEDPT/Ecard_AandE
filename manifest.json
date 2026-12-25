@@ -2,7 +2,7 @@
   "name": "นามบัตรดิจิทัล สำนักวิเคราะห์และประเมินผล",
   "short_name": "E-Card สวป.",
   "description": "ระบบนามบัตรอิเล็กทรอนิกส์ กรมโยธาธิการและผังเมือง",
-  "start_url": "./",
+  "start_url": "./digitalcard.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",

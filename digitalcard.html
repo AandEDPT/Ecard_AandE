@@ -10,10 +10,30 @@
   <meta name="format-detection" content="telephone=no" />
   <meta id="metaThemeColor" name="theme-color" content="#1B2B7B" />
 
+  <!-- PWA Manifest & iOS App Icon / Startup Preload -->
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="apple-touch-startup-image" href="./icon-512.png" />
+  <link rel="preload" as="image" href="./icon-192.png" />
   <meta name="apple-mobile-web-app-title" content="E-Card สวป." />
-  
+
+  <!-- Early Mode & Theme Detection (Prevents Flash of Main Screen on QR Scan) -->
+  <script>
+    window.__splashStart = Date.now();
+    (function () {
+      try {
+        var p = new URLSearchParams(window.location.search);
+        if (p.get("card") === "1") {
+          document.documentElement.classList.add("is-card-mode");
+        }
+        var t = (p.get("theme") || "").trim().toLowerCase();
+        if (t === "minimal" || t === "glass" || t === "luxury") {
+          document.documentElement.setAttribute("data-theme", t);
+        }
+      } catch (e) {}
+    })();
+  </script>
+
   <!-- Google Fonts: Sarabun (Official Thai Govt) & Prompt (Modern UI) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -520,9 +540,138 @@
     .thin-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
     .thin-scroll::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.45); border-radius: 999px; }
     .thin-scroll::-webkit-scrollbar-track { background: transparent; }
+
+    /* =====================================================================
+       RECIPIENT QR SCAN MODE (?card=1): Lock Out Main System Completely
+       ===================================================================== */
+    html.is-card-mode #themeSwitcherBar,
+    html.is-card-mode #adminBar,
+    html.is-card-mode main,
+    html.is-card-mode #pwaInstallPopup,
+    html.is-card-mode #closeEcardBtn {
+      display: none !important;
+    }
+    html.is-card-mode #ecardModal {
+      background: radial-gradient(circle at 20% 15%, rgba(56, 189, 248, 0.16), transparent 42%),
+                  radial-gradient(circle at 82% 88%, rgba(212, 175, 55, 0.14), transparent 44%),
+                  linear-gradient(155deg, #0B1124 0%, #16224A 55%, #0D1730 100%) !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+
+    /* =====================================================================
+       APP LOGO SPLASH SCREEN (Pure CSS — Renders Instantly Before Tailwind)
+       ===================================================================== */
+    #appSplash {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: radial-gradient(circle at 50% 35%, rgba(37, 66, 138, 0.55) 0%, transparent 55%),
+                  linear-gradient(160deg, #132044 0%, #0B1328 100%);
+      color: #F8FAFC;
+      opacity: 1;
+      visibility: visible;
+      transition: opacity 0.32s ease, visibility 0.32s ease;
+    }
+    #appSplash.splash-hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .splash-logo-wrap {
+      width: 96px;
+      height: 96px;
+      border-radius: 24px;
+      padding: 3px;
+      background: linear-gradient(135deg, rgba(243, 215, 139, 0.75), rgba(181, 134, 32, 0.35), rgba(243, 215, 139, 0.75));
+      box-shadow: 0 18px 42px -10px rgba(0, 0, 0, 0.65), 0 0 28px rgba(212, 175, 55, 0.22);
+      animation: splashBreath 1.8s ease-in-out infinite;
+    }
+    .splash-logo-img {
+      width: 100%;
+      height: 100%;
+      border-radius: 21px;
+      display: block;
+      object-fit: cover;
+      background: #121F45;
+    }
+    .splash-title {
+      margin-top: 18px;
+      font-family: 'Prompt', 'Sarabun', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: #F3D78B;
+      text-align: center;
+    }
+    .splash-sub {
+      margin-top: 4px;
+      font-family: 'Prompt', 'Sarabun', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 12.5px;
+      color: #CBD5E1;
+      text-align: center;
+    }
+    .splash-bar-track {
+      margin-top: 22px;
+      width: 132px;
+      height: 3.5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+      position: relative;
+    }
+    .splash-bar-fill {
+      position: absolute;
+      inset-block: 0;
+      left: -45%;
+      width: 45%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, transparent, #F3D78B, #38BDF8, transparent);
+      animation: splashSlide 1.15s ease-in-out infinite;
+    }
+    @keyframes splashBreath {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.035); }
+    }
+    @keyframes splashSlide {
+      0% { left: -45%; }
+      100% { left: 100%; }
+    }
   </style>
 </head>
 <body class="pt-4 px-3 sm:px-4">
+
+  <!-- ======================================================================
+       APP STARTUP LOGO SPLASH SCREEN (Instant Display on iOS PWA & QR Scan)
+       ====================================================================== -->
+  <div id="appSplash" role="status" aria-label="กำลังโหลดนามบัตรดิจิทัล">
+    <div class="splash-logo-wrap">
+      <img id="splashLogoImg" src="./icon-192.png" alt="E-Card สวป." class="splash-logo-img" />
+    </div>
+    <div class="splash-title">E-Card สวป.</div>
+    <div id="splashSubtitle" class="splash-sub">สำนักวิเคราะห์และประเมินผล</div>
+    <div class="splash-bar-track"><div class="splash-bar-fill"></div></div>
+  </div>
+  <script>
+    (function () {
+      if (document.documentElement.classList.contains("is-card-mode")) {
+        var sub = document.getElementById("splashSubtitle");
+        if (sub) sub.textContent = "กำลังเปิดนามบัตรดิจิทัล...";
+      }
+      // Safety fallback: never allow splash to stay stuck if offline/CDN slow
+      setTimeout(function () {
+        var sp = document.getElementById("appSplash");
+        if (sp && !sp.classList.contains("splash-hidden")) {
+          sp.classList.add("splash-hidden");
+        }
+      }, 3500);
+    })();
+  </script>
 
   <!-- ======================================================================
        3-THEME SWITCHER BAR (ทางการ / โมเดิร์น / พรีเมียม)
@@ -873,13 +1022,7 @@
           <span>เซฟเบอร์ติดต่อลงเครื่อง (เพิ่มรายชื่อ)</span>
         </button>
 
-        <!-- Secondary Option: View Full Interactive Card -->
-        <button id="ecardViewFullBtn" type="button" class="w-full py-2.5 px-4 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 text-slate-100 text-xs sm:text-sm font-medium flex items-center justify-center gap-2 transition active:scale-95">
-          <svg class="w-4 h-4 text-sky-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15 9h3.75M15 12h3.75M15 15h3.75M4.5 19.5h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5zm6-10.125a1.875 1.875 0 11-3.75 0 1.875 1.875 0 013.75 0zm1.294 6.336a6.721 6.721 0 01-3.17.789 6.721 6.721 0 01-3.168-.789 3.376 3.376 0 016.338 0z" />
-          </svg>
-          <span>ดูหน้านามบัตรเต็ม / กดโทร-ส่งเมล</span>
-        </button>
+        <p class="pt-1 text-center text-[11px] text-slate-400">สำนักวิเคราะห์และประเมินผล กรมโยธาธิการและผังเมือง</p>
       </div>
     </div>
   </div>
@@ -1085,7 +1228,7 @@
               <span>เพิ่มรายชื่อบุคลากรใหม่</span>
             </button>
             <button id="exportUpdatedHtmlBtn" type="button" class="w-full py-2.5 px-3 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-semibold hover:bg-emerald-100 transition">
-              ดาวน์โหลดไฟล์ index.html ที่อัปเดตข้อมูลแล้ว
+              ดาวน์โหลดไฟล์ digitalcard.html ที่อัปเดตข้อมูลแล้ว
             </button>
             <button id="copyAllJsonBtn" type="button" class="w-full py-2 px-3 rounded-xl bg-slate-50 text-slate-700 border border-slate-200 text-xs font-medium hover:bg-slate-100 transition">
               คัดลอกชุดข้อมูลบุคลากร (JSON)
@@ -1135,7 +1278,7 @@
     // 1. AGENCY CONFIGURATION & EMBEDDED OFFICIAL DPT EMBLEM
     // =========================================================================
     const AGENCY_CONFIG = {
-      baseUrl: "https://aandedpt.github.io/Ecard_AandE/",
+      baseUrl: "https://aandedpt.github.io/Ecard_AandE/digitalcard.html",
       // วาง Web App URL จาก Google Apps Script ที่นี่ เพื่อให้แก้ไขแล้วซิงก์อัปเดตทุกเครื่องทันที
       // ตัวอย่าง: "https://script.google.com/macros/s/AKfycbxxxxxxxxxxxxxxxxx/exec"
       cloudApiUrl: "https://script.google.com/macros/s/AKfycbyJv4nZxQ8w1beDSO4BkYdCSECB9cuXWVmf1BF83EN-bZEz5PcvaZ0mGSa9KW-W32GU/exec",
@@ -2549,6 +2692,7 @@
     let currentTheme = "minimal";
     let activeUrlHideSet = null;
     let isCloudBusy = false;
+    let isCardOnlyMode = false;
     let editModalMode = "edit"; // "edit" | "add"
     let pendingConfirmAction = null;
     let cachedLogoImg = null;
@@ -2817,6 +2961,13 @@
       const found = STAFF_LIST.find(s => s.id.toLowerCase() === targetId) || STAFF_LIST[0];
       currentStaff = found;
       applyUrlHideOverride(currentStaff);
+
+      if (isCardOnlyMode) {
+        invalidateCardCache();
+        document.title = `${currentStaff.cardNameTh || currentStaff.nameTh} | ${AGENCY_CONFIG.deptTh}`;
+        openEcardModal().catch(() => {});
+        return;
+      }
 
       renderStaffUI(currentStaff);
       refreshAdminViews();
@@ -3506,9 +3657,10 @@
       return fs;
     }
 
-    async function ensureCardFontsReady() {
-      if (document.fonts) {
-        try {
+    async function ensureCardFontsReady(maxWaitMs = 900) {
+      if (!document.fonts) return;
+      try {
+        const loadTask = (async () => {
           if (document.fonts.load) {
             await Promise.all([
               document.fonts.load('500 24px "Sarabun"'),
@@ -3520,8 +3672,23 @@
           if (document.fonts.ready) {
             await document.fonts.ready;
           }
-        } catch (e) {}
-      }
+        })();
+        await Promise.race([
+          loadTask,
+          new Promise(resolve => setTimeout(resolve, maxWaitMs))
+        ]);
+      } catch (e) {}
+    }
+
+    function hideAppSplash(immediate = false) {
+      const sp = document.getElementById("appSplash");
+      if (!sp || sp.classList.contains("splash-hidden")) return;
+      const elapsed = Date.now() - (window.__splashStart || 0);
+      const minShowMs = immediate ? 0 : 380;
+      const wait = Math.max(0, minShowMs - elapsed);
+      setTimeout(() => {
+        sp.classList.add("splash-hidden");
+      }, wait);
     }
 
     async function renderOfficialECardPng(staff) {
@@ -3905,7 +4072,7 @@
       if (vis.email) lines.push(`EMAIL;TYPE=WORK:${vis.email}`);
       if (vis.line) lines.push(`NOTE;CHARSET=UTF-8:LINE ID: ${vis.line}`);
       lines.push(`ADR;TYPE=WORK;CHARSET=UTF-8:;;${AGENCY_CONFIG.addrThLine1};${AGENCY_CONFIG.addrThLine2};;10310;Thailand`);
-      lines.push(`URL:${buildStaffUrl(staff)}`);
+      lines.push(`URL:${buildStaffUrl(staff, "card")}`);
       lines.push("END:VCARD");
       return lines.join("\r\n");
     }
@@ -4134,6 +4301,7 @@
       document.getElementById("ecardPreviewImg").src = dataUrl;
     }
     function closeEcardModal() {
+      if (isCardOnlyMode) return;
       document.getElementById("ecardModal").classList.add("hidden");
     }
 
@@ -4431,7 +4599,10 @@
         docClone.setAttribute("data-theme", "minimal");
 
         // Clean runtime UI state on the clone before serializing
-        ["adminBar", "cloudStatusBadge", "qrModal", "airdropModal", "ecardModal", "directoryModal", "editModal", "confirmModal", "openInChromeBtn", "ecardOpenInChromeBtn"].forEach(id => {
+        docClone.classList.remove("is-card-mode");
+        const splashClone = docClone.querySelector("#appSplash");
+        if (splashClone) splashClone.classList.remove("splash-hidden");
+        ["adminBar", "cloudStatusBadge", "qrModal", "airdropModal", "ecardModal", "directoryModal", "editModal", "confirmModal", "openInChromeBtn", "ecardOpenInChromeBtn", "pwaInstallPopup"].forEach(id => {
           const el = docClone.querySelector(`#${id}`);
           if (el) el.classList.add("hidden");
         });
@@ -4472,8 +4643,8 @@
         }
         serialized = serialized.replace(pattern, `const DEFAULT_STAFF_LIST = ${newJson};`);
         const blob = new Blob([serialized], { type: "text/html;charset=utf-8" });
-        triggerBlobDownload(blob, "index.html");
-        showToast(`ดาวน์โหลดไฟล์ index.html (${cleanExportList.length} ท่าน) เรียบร้อยแล้ว`);
+        triggerBlobDownload(blob, "digitalcard.html");
+        showToast(`ดาวน์โหลดไฟล์ digitalcard.html (${cleanExportList.length} ท่าน) เรียบร้อยแล้ว`);
       } catch (e) {
         showToast("ไม่สามารถส่งออกไฟล์ได้ กรุณาใช้ปุ่มคัดลอกข้อมูล JSON แทน");
       }
@@ -4493,6 +4664,17 @@
       const dropParam = params.get("drop") === "1";
       const adminParam = params.get("admin") === "1";
 
+      isCardOnlyMode = cardParam;
+      if (isCardOnlyMode) {
+        document.documentElement.classList.add("is-card-mode");
+      }
+
+      // Fallback splash logo to embedded DPT emblem if icon-192.png fails
+      const splashImg = document.getElementById("splashLogoImg");
+      if (splashImg) {
+        splashImg.addEventListener("error", () => { splashImg.src = DPT_LOGO_DATA_URI; }, { once: true });
+      }
+
       if (hideParam) {
         activeUrlHideSet = new Set(hideParam.split(",").map(s => s.trim()).filter(Boolean));
       }
@@ -4507,11 +4689,12 @@
         btn.addEventListener("click", () => applyTheme(btn.dataset.themeTarget, true));
       });
 
-      renderStaffUI(currentStaff);
-
-      if (!uParam || adminParam) {
-        document.getElementById("adminBar").classList.remove("hidden");
-        refreshAdminViews();
+      if (!isCardOnlyMode) {
+        renderStaffUI(currentStaff);
+        if (!uParam || adminParam) {
+          document.getElementById("adminBar").classList.remove("hidden");
+          refreshAdminViews();
+        }
       }
 
       // Device-adaptive Primary Button Label (No redundant text)
@@ -4551,8 +4734,9 @@
 
       // E-Card & Contact Choice Modal Events (?card=1)
       document.getElementById("closeEcardBtn").addEventListener("click", closeEcardModal);
-      document.getElementById("ecardViewFullBtn").addEventListener("click", closeEcardModal);
-      document.getElementById("ecardModal").addEventListener("click", (e) => { if (e.target.id === "ecardModal") closeEcardModal(); });
+      document.getElementById("ecardModal").addEventListener("click", (e) => {
+        if (e.target.id === "ecardModal" && !isCardOnlyMode) closeEcardModal();
+      });
       document.getElementById("ecardSaveBtn").addEventListener("click", () => saveOrShareECardImage(isIOSDevice()));
       document.getElementById("ecardSaveVcardBtn").addEventListener("click", () => downloadVCardFile(currentStaff));
 
@@ -4814,208 +4998,216 @@
         }
       });
 
-      // ดึงข้อมูลล่าสุดจากระบบกลาง (Google Sheets) เพื่อให้ทุกเครื่องเห็นข้อมูลที่อัปเดตล่าสุดตรงกัน
+      // ดึงข้อมูลล่าสุดจากระบบกลาง (Google Sheets) แบบเบื้องหลัง ไม่หน่วงหน้าจอตอนสแกน QR หรือตอนเปิดแอป
       const syncPromise = syncFromCloud(uParam || (currentStaff && currentStaff.id));
 
       // Auto-trigger E-Card Mode (?card=1) or NFC Drop Mode (?drop=1)
       if (cardParam) {
-        await syncPromise;
+        document.title = `${currentStaff.cardNameTh || currentStaff.nameTh} | ${AGENCY_CONFIG.deptTh}`;
         await openEcardModal();
+        hideAppSplash(true);
+        // ถ้าฟอนต์ Sarabun เพิ่งโหลดเสร็จทีหลัง ให้วาดภาพคมชัดอัปเดตใหม่อัตโนมัติแบบเนียนๆ
+        if (document.fonts && document.fonts.ready) {
+          document.fonts.ready.then(() => {
+            invalidateCardCache();
+            openEcardModal().catch(() => {});
+          }).catch(() => {});
+        }
       } else if (dropParam) {
-        await syncPromise;
         await openAirdropModal();
+        hideAppSplash(true);
+      } else {
+        hideAppSplash(false);
       }
+
+      // ปล่อยให้ syncPromise ทำงานเบื้องหลังต่อจนจบ
+      syncPromise.catch(() => {});
     });
 
-if ("serviceWorker" in navigator) {
+    // Register Service Worker for PWA
+    if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
         navigator.serviceWorker.register("./sw.js").catch(() => {});
       });
     }
   </script>
-</body>
-</html>
-    
-  </script>
-<!-- ======================================================================
-     SMART PWA INSTALL POPUP (รองรับทั้ง Android & iOS อัตโนมัติ)
-     ====================================================================== -->
-<div id="pwaInstallPopup" class="hidden fixed inset-x-0 bottom-0 z-[80] p-3 sm:p-4 flex justify-center pointer-events-none">
-  <div class="pointer-events-auto w-full max-w-md rounded-3xl bg-[#0F172A] text-white border border-amber-300/35 shadow-2xl p-4 sm:p-5 animate-fade-up">
-    <div class="flex items-start gap-3">
-      <img src="./icon-192.png" alt="E-Card สวป." class="w-12 h-12 rounded-2xl border border-amber-300/40 shrink-0 shadow-md object-cover bg-[#121F45]" />
-      <div class="min-w-0 flex-1">
-        <div class="flex items-center justify-between gap-2">
-          <h4 class="text-sm sm:text-[15px] font-bold text-amber-300 truncate">ติดตั้งแอป E-Card สวป.</h4>
-          <button id="pwaCloseBtn" type="button" class="w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 text-slate-300 flex items-center justify-center shrink-0" aria-label="ปิด">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-          </button>
+
+  <!-- ======================================================================
+       SMART PWA INSTALL POPUP (รองรับทั้ง Android & iOS อัตโนมัติ)
+       ====================================================================== -->
+  <div id="pwaInstallPopup" class="hidden fixed inset-x-0 bottom-0 z-[80] p-3 sm:p-4 flex justify-center pointer-events-none">
+    <div class="pointer-events-auto w-full max-w-md rounded-3xl bg-[#0F172A] text-white border border-amber-300/35 shadow-2xl p-4 sm:p-5 animate-fade-up">
+      <div class="flex items-start gap-3">
+        <img src="./icon-192.png" alt="E-Card สวป." class="w-12 h-12 rounded-2xl border border-amber-300/40 shrink-0 shadow-md object-cover bg-[#121F45]" />
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center justify-between gap-2">
+            <h4 class="text-sm sm:text-[15px] font-bold text-amber-300 truncate">ติดตั้งแอป E-Card สวป.</h4>
+            <button id="pwaCloseBtn" type="button" class="w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 text-slate-300 flex items-center justify-center shrink-0" aria-label="ปิด">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+          </div>
+          <p id="pwaDescText" class="text-xs text-slate-300 mt-0.5 leading-relaxed">
+            เพิ่มไว้ที่หน้าจอมือถือ เปิดนามบัตรไว เต็มจอ ไม่ต้องคอยหาลิงก์
+          </p>
         </div>
-        <p id="pwaDescText" class="text-xs text-slate-300 mt-0.5 leading-relaxed">
-          เพิ่มไว้ที่หน้าจอมือถือ เปิดนามบัตรไว เต็มจอ ไม่ต้องคอยหาลิงก์
-        </p>
       </div>
-    </div>
 
-    <!-- กล่องแนะนำสำหรับ iOS Safari -->
-    <div id="pwaIosGuide" class="hidden mt-3 rounded-2xl bg-white/10 border border-white/10 p-3 space-y-2 text-xs text-slate-100">
-      <div class="flex items-center gap-2">
-        <span class="w-5 h-5 rounded-full bg-amber-400 text-slate-950 font-bold text-[11px] flex items-center justify-center shrink-0">1</span>
-        <span class="flex items-center flex-wrap gap-1">
-          แตะปุ่มแชร์
-          <svg class="w-4 h-4 text-sky-300 inline-block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 8.25H7.5a2.25 2.25 0 00-2.25 2.25v9a2.25 2.25 0 002.25 2.25h9a2.25 2.25 0 002.25-2.25v-9a2.25 2.25 0 00-2.25-2.25H15m0-3l-3-3m0 0l-3 3m3-3V15"/></svg>
-          ด้านล่างหน้าจอ Safari
-        </span>
+      <!-- กล่องแนะนำสำหรับ iOS Safari -->
+      <div id="pwaIosGuide" class="hidden mt-3 rounded-2xl bg-white/10 border border-white/10 p-3 space-y-2 text-xs text-slate-100">
+        <div class="flex items-center gap-2">
+          <span class="w-5 h-5 rounded-full bg-amber-400 text-slate-950 font-bold text-[11px] flex items-center justify-center shrink-0">1</span>
+          <span class="flex items-center flex-wrap gap-1">
+            แตะปุ่มแชร์
+            <svg class="w-4 h-4 text-sky-300 inline-block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 8.25H7.5a2.25 2.25 0 00-2.25 2.25v9a2.25 2.25 0 002.25 2.25h9a2.25 2.25 0 002.25-2.25v-9a2.25 2.25 0 00-2.25-2.25H15m0-3l-3-3m0 0l-3 3m3-3V15"/></svg>
+            ด้านล่างหน้าจอ Safari
+          </span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="w-5 h-5 rounded-full bg-amber-400 text-slate-950 font-bold text-[11px] flex items-center justify-center shrink-0">2</span>
+          <span>เลื่อนลงแล้วเลือก <strong>"เพิ่มไปยังหน้าจอโฮม"</strong> จากนั้นกด <strong>เพิ่ม</strong></span>
+        </div>
       </div>
-      <div class="flex items-center gap-2">
-        <span class="w-5 h-5 rounded-full bg-amber-400 text-slate-950 font-bold text-[11px] flex items-center justify-center shrink-0">2</span>
-        <span>เลื่อนลงแล้วเลือก <strong>"เพิ่มไปยังหน้าจอโฮม"</strong> จากนั้นกด <strong>เพิ่ม</strong></span>
+
+      <!-- ปุ่มดำเนินการตามแต่ละระบบ -->
+      <div class="mt-3.5 flex items-center gap-2">
+        <!-- Android Chrome: ติดตั้ง 1 คลิก -->
+        <button id="pwaAndroidInstallBtn" type="button" class="hidden flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-300 text-slate-950 text-xs sm:text-sm font-bold shadow-md active:scale-95 transition">
+          ติดตั้งแอปทันที
+        </button>
+
+        <!-- Android LINE/FB: สลับไปเปิด Chrome -->
+        <a id="pwaAndroidChromeBtn" href="#" class="hidden flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-300 text-slate-950 text-xs sm:text-sm font-bold text-center shadow-md active:scale-95 transition">
+          เปิดใน Chrome เพื่อติดตั้งแอป
+        </a>
+
+        <!-- iOS LINE/Chrome: คัดลอกลิงก์ไปเปิดใน Safari -->
+        <button id="pwaIosCopyBtn" type="button" class="hidden flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-sky-400 to-cyan-300 text-slate-950 text-xs sm:text-sm font-bold shadow-md active:scale-95 transition">
+          คัดลอกลิงก์ไปเปิดใน Safari
+        </button>
+
+        <button id="pwaLaterBtn" type="button" class="py-2.5 px-3.5 rounded-xl bg-white/10 hover:bg-white/15 text-slate-200 text-xs font-medium shrink-0 transition">
+          ไว้ทีหลัง
+        </button>
       </div>
-    </div>
-
-    <!-- ปุ่มดำเนินการตามแต่ละระบบ -->
-    <div class="mt-3.5 flex items-center gap-2">
-      <!-- Android Chrome: ติดตั้ง 1 คลิก -->
-      <button id="pwaAndroidInstallBtn" type="button" class="hidden flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-300 text-slate-950 text-xs sm:text-sm font-bold shadow-md active:scale-95 transition">
-        ติดตั้งแอปทันที
-      </button>
-
-      <!-- Android LINE/FB: สลับไปเปิด Chrome -->
-      <a id="pwaAndroidChromeBtn" href="#" class="hidden flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-300 text-slate-950 text-xs sm:text-sm font-bold text-center shadow-md active:scale-95 transition">
-        เปิดใน Chrome เพื่อติดตั้งแอป
-      </a>
-
-      <!-- iOS LINE/Chrome: คัดลอกลิงก์ไปเปิดใน Safari -->
-      <button id="pwaIosCopyBtn" type="button" class="hidden flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-sky-400 to-cyan-300 text-slate-950 text-xs sm:text-sm font-bold shadow-md active:scale-95 transition">
-        คัดลอกลิงก์ไปเปิดใน Safari
-      </button>
-
-      <button id="pwaLaterBtn" type="button" class="py-2.5 px-3.5 rounded-xl bg-white/10 hover:bg-white/15 text-slate-200 text-xs font-medium shrink-0 transition">
-        ไว้ทีหลัง
-      </button>
     </div>
   </div>
-</div>
 
-<script>
-  (function initSmartPwaInstallPopup() {
-    const DISMISS_KEY = "ecard_pwa_popup_dismissed_v1";
-    const DISMISS_DAYS = 3; // กด "ไว้ทีหลัง" แล้วซ่อน 3 วัน
+  <script>
+    (function initSmartPwaInstallPopup() {
+      const DISMISS_KEY = "ecard_pwa_popup_dismissed_v1";
+      const DISMISS_DAYS = 3; // กด "ไว้ทีหลัง" แล้วซ่อน 3 วัน
 
-    const isStandalone =
-      window.matchMedia("(display-mode: standalone)").matches ||
-      window.navigator.standalone === true;
-    if (isStandalone) return;
+      const isStandalone =
+        window.matchMedia("(display-mode: standalone)").matches ||
+        window.navigator.standalone === true;
+      if (isStandalone) return;
 
-    // ไม่เด้งกวนใจผู้รับที่สแกน QR Code เข้ามารับนามบัตร (?card=1 หรือ ?drop=1)
-    const params = new URLSearchParams(window.location.search);
-    if (params.get("card") === "1" || params.get("drop") === "1") return;
+      // ไม่เด้งกวนใจผู้รับที่สแกน QR Code เข้ามารับนามบัตร (?card=1 หรือ ?drop=1)
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("card") === "1" || params.get("drop") === "1") return;
 
-    try {
-      const dismissedAt = Number(localStorage.getItem(DISMISS_KEY) || "0");
-      if (dismissedAt && Date.now() - dismissedAt < DISMISS_DAYS * 86400000) return;
-    } catch (e) {}
-
-    const ua = navigator.userAgent || "";
-    const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-    const isAndroid = /Android/i.test(ua);
-    const isInApp = /Line\/|FBAN|FBAV|Instagram|MicroMessenger/i.test(ua);
-    const isIOSOtherBrowser = isIOS && /CriOS|FxiOS|EdgiOS/i.test(ua);
-
-    const popup = document.getElementById("pwaInstallPopup");
-    const descEl = document.getElementById("pwaDescText");
-    const iosGuide = document.getElementById("pwaIosGuide");
-    const btnAndroidInstall = document.getElementById("pwaAndroidInstallBtn");
-    const btnAndroidChrome = document.getElementById("pwaAndroidChromeBtn");
-    const btnIosCopy = document.getElementById("pwaIosCopyBtn");
-    const btnLater = document.getElementById("pwaLaterBtn");
-    const btnClose = document.getElementById("pwaCloseBtn");
-    if (!popup) return;
-
-    let deferredPrompt = null;
-
-    function hidePopup(remember) {
-      popup.classList.add("hidden");
-      if (remember) {
-        try { localStorage.setItem(DISMISS_KEY, String(Date.now())); } catch (e) {}
-      }
-    }
-
-    function showMode(mode) {
-      iosGuide.classList.add("hidden");
-      btnAndroidInstall.classList.add("hidden");
-      btnAndroidChrome.classList.add("hidden");
-      btnIosCopy.classList.add("hidden");
-
-      if (mode === "android-native") {
-        descEl.textContent = "ติดตั้งไว้ที่หน้าจอมือถือ เปิดนามบัตรไว เต็มจอ ใช้งานได้แม้ไม่มีเน็ต";
-        btnAndroidInstall.classList.remove("hidden");
-      } else if (mode === "android-inapp") {
-        descEl.textContent = "เปิดหน้านี้ใน Google Chrome เพื่อกดติดตั้งเป็นแอปลงมือถือได้ทันที";
-        const u = new URL(window.location.href);
-        const intentUrl = `intent://${u.host}${u.pathname}${u.search}${u.hash}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(window.location.href)};end`;
-        btnAndroidChrome.href = intentUrl;
-        btnAndroidChrome.classList.remove("hidden");
-      } else if (mode === "ios-safari") {
-        descEl.textContent = "ทำตาม 2 ขั้นตอนด้านล่าง เพื่อติดตั้งไอคอนแอปลงหน้าจอ iPhone";
-        iosGuide.classList.remove("hidden");
-        btnLater.classList.add("flex-1");
-        btnLater.textContent = "เข้าใจแล้ว";
-      } else if (mode === "ios-other") {
-        descEl.textContent = "บน iPhone กรุณาเปิดลิงก์นี้ในแอป Safari เพื่อติดตั้งเป็นแอปลงหน้าจอโฮม";
-        btnIosCopy.classList.remove("hidden");
-      } else {
-        return;
-      }
-      popup.classList.remove("hidden");
-    }
-
-    btnClose.addEventListener("click", () => hidePopup(true));
-    btnLater.addEventListener("click", () => hidePopup(true));
-
-    // Android Chrome / Edge: ดักจับ Event ติดตั้งแอปของระบบ
-    window.addEventListener("beforeinstallprompt", (e) => {
-      e.preventDefault();
-      deferredPrompt = e;
-      setTimeout(() => showMode("android-native"), 1200);
-    });
-
-    btnAndroidInstall.addEventListener("click", async () => {
-      if (!deferredPrompt) return;
-      deferredPrompt.prompt();
       try {
-        const choice = await deferredPrompt.userChoice;
-        if (choice && choice.outcome === "accepted") {
-          hidePopup(true);
-        }
+        const dismissedAt = Number(localStorage.getItem(DISMISS_KEY) || "0");
+        if (dismissedAt && Date.now() - dismissedAt < DISMISS_DAYS * 86400000) return;
       } catch (e) {}
-      deferredPrompt = null;
-    });
 
-    window.addEventListener("appinstalled", () => {
-      hidePopup(true);
-      if (typeof showToast === "function") showToast("ติดตั้งแอป E-Card สวป. เรียบร้อยแล้ว");
-    });
+      const ua = navigator.userAgent || "";
+      const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      const isAndroid = /Android/i.test(ua);
+      const isInApp = /Line\/|FBAN|FBAV|Instagram|MicroMessenger/i.test(ua);
+      const isIOSOtherBrowser = isIOS && /CriOS|FxiOS|EdgiOS/i.test(ua);
 
-    btnIosCopy.addEventListener("click", async () => {
-      const ok = typeof copyTextToClipboard === "function"
-        ? await copyTextToClipboard(window.location.href)
-        : false;
-      if (typeof showToast === "function") {
-        showToast(ok ? "คัดลอกลิงก์แล้ว นำไปวางในแอป Safari ได้เลย" : "กรุณาคัดลอกลิงก์ด้านบนแล้วเปิดใน Safari");
+      const popup = document.getElementById("pwaInstallPopup");
+      const descEl = document.getElementById("pwaDescText");
+      const iosGuide = document.getElementById("pwaIosGuide");
+      const btnAndroidInstall = document.getElementById("pwaAndroidInstallBtn");
+      const btnAndroidChrome = document.getElementById("pwaAndroidChromeBtn");
+      const btnIosCopy = document.getElementById("pwaIosCopyBtn");
+      const btnLater = document.getElementById("pwaLaterBtn");
+      const btnClose = document.getElementById("pwaCloseBtn");
+      if (!popup) return;
+
+      let deferredPrompt = null;
+
+      function hidePopup(remember) {
+        popup.classList.add("hidden");
+        if (remember) {
+          try { localStorage.setItem(DISMISS_KEY, String(Date.now())); } catch (e) {}
+        }
       }
-    });
 
-    // กรณี Android ใน LINE/FB หรือ iOS ทุกกรณี ให้แสดง Popup หลังเปิดเว็บ 1.5 วินาที
-    window.addEventListener("load", () => {
-      if (isAndroid && isInApp) {
-        setTimeout(() => showMode("android-inapp"), 1500);
-      } else if (isIOS) {
-        setTimeout(() => showMode((isInApp || isIOSOtherBrowser) ? "ios-other" : "ios-safari"), 1500);
+      function showMode(mode) {
+        iosGuide.classList.add("hidden");
+        btnAndroidInstall.classList.add("hidden");
+        btnAndroidChrome.classList.add("hidden");
+        btnIosCopy.classList.add("hidden");
+
+        if (mode === "android-native") {
+          descEl.textContent = "ติดตั้งไว้ที่หน้าจอมือถือ เปิดนามบัตรไว เต็มจอ ใช้งานได้แม้ไม่มีเน็ต";
+          btnAndroidInstall.classList.remove("hidden");
+        } else if (mode === "android-inapp") {
+          descEl.textContent = "เปิดหน้านี้ใน Google Chrome เพื่อกดติดตั้งเป็นแอปลงมือถือได้ทันที";
+          const u = new URL(window.location.href);
+          const intentUrl = `intent://${u.host}${u.pathname}${u.search}${u.hash}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(window.location.href)};end`;
+          btnAndroidChrome.href = intentUrl;
+          btnAndroidChrome.classList.remove("hidden");
+        } else if (mode === "ios-safari") {
+          descEl.textContent = "ทำตาม 2 ขั้นตอนด้านล่าง เพื่อติดตั้งไอคอนแอปลงหน้าจอ iPhone";
+          iosGuide.classList.remove("hidden");
+          btnLater.classList.add("flex-1");
+          btnLater.textContent = "เข้าใจแล้ว";
+        } else if (mode === "ios-other") {
+          descEl.textContent = "บน iPhone กรุณาเปิดลิงก์นี้ในแอป Safari เพื่อติดตั้งเป็นแอปลงหน้าจอโฮม";
+          btnIosCopy.classList.remove("hidden");
+        } else {
+          return;
+        }
+        popup.classList.remove("hidden");
       }
-    });
-  })();
-</script>
 
+      btnClose.addEventListener("click", () => hidePopup(true));
+      btnLater.addEventListener("click", () => hidePopup(true));
+
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        setTimeout(() => showMode("android-native"), 1200);
+      });
+
+      btnAndroidInstall.addEventListener("click", async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        try {
+          const choice = await deferredPrompt.userChoice;
+          if (choice && choice.outcome === "accepted") {
+            hidePopup(true);
+          }
+        } catch (e) {}
+        deferredPrompt = null;
+      });
+
+      window.addEventListener("appinstalled", () => {
+        hidePopup(true);
+        if (typeof showToast === "function") showToast("ติดตั้งแอป E-Card สวป. เรียบร้อยแล้ว");
+      });
+
+      btnIosCopy.addEventListener("click", async () => {
+        const ok = typeof copyTextToClipboard === "function"
+          ? await copyTextToClipboard(window.location.href)
+          : false;
+        if (typeof showToast === "function") {
+          showToast(ok ? "คัดลอกลิงก์แล้ว นำไปวางในแอป Safari ได้เลย" : "กรุณาคัดลอกลิงก์ด้านบนแล้วเปิดใน Safari");
+        }
+      });
+
+      window.addEventListener("load", () => {
+        if (isAndroid && isInApp) {
+          setTimeout(() => showMode("android-inapp"), 1500);
+        } else if (isIOS) {
+          setTimeout(() => showMode((isInApp || isIOSOtherBrowser) ? "ios-other" : "ios-safari"), 1500);
+        }
+      });
+    })();
+  </script>
 </body>
 </html>

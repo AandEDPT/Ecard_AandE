@@ -71,6 +71,12 @@
       --cta-secondary-border: rgba(27, 43, 123, 0.22);
       --cta-secondary-hover: #F5F7FC;
 
+      --cta-qr-bg: linear-gradient(135deg, #0284C7 0%, #0D9488 55%, #059669 100%);
+      --cta-qr-text: #FFFFFF;
+      --cta-qr-sub: rgba(255, 255, 255, 0.90);
+      --cta-qr-border: rgba(255, 255, 255, 0.18);
+      --cta-qr-shadow: 0 10px 24px -8px rgba(13, 148, 136, 0.55);
+
       --tile-bg: #F8FAFC;
       --tile-border: rgba(226, 232, 240, 0.95);
       --tile-hover: #EEF2FA;
@@ -149,6 +155,12 @@
       --cta-secondary-border: rgba(255, 255, 255, 0.22);
       --cta-secondary-hover: rgba(255, 255, 255, 0.18);
 
+      --cta-qr-bg: linear-gradient(135deg, #059669 0%, #10B981 52%, #06B6D4 100%);
+      --cta-qr-text: #FFFFFF;
+      --cta-qr-sub: rgba(255, 255, 255, 0.92);
+      --cta-qr-border: rgba(167, 243, 208, 0.32);
+      --cta-qr-shadow: 0 12px 26px -8px rgba(16, 185, 129, 0.48);
+
       --tile-bg: rgba(255, 255, 255, 0.08);
       --tile-border: rgba(255, 255, 255, 0.14);
       --tile-hover: rgba(255, 255, 255, 0.16);
@@ -225,6 +237,12 @@
       --cta-secondary-text: #F3D78B;
       --cta-secondary-border: rgba(212, 175, 55, 0.35);
       --cta-secondary-hover: rgba(212, 175, 55, 0.16);
+
+      --cta-qr-bg: linear-gradient(135deg, #0F766E 0%, #10B981 55%, #047857 100%);
+      --cta-qr-text: #FBF7EC;
+      --cta-qr-sub: rgba(251, 247, 236, 0.88);
+      --cta-qr-border: rgba(243, 215, 139, 0.45);
+      --cta-qr-shadow: 0 12px 26px -8px rgba(16, 185, 129, 0.38);
 
       --tile-bg: rgba(255, 255, 255, 0.04);
       --tile-border: rgba(212, 175, 55, 0.18);
@@ -350,6 +368,17 @@
     }
     .cta-secondary:hover { background: var(--cta-secondary-hover); }
     .cta-secondary:active { transform: scale(0.985); }
+
+    .cta-qr {
+      background: var(--cta-qr-bg);
+      color: var(--cta-qr-text);
+      border: 1px solid var(--cta-qr-border);
+      box-shadow: var(--cta-qr-shadow);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+    }
+    .cta-qr:hover { filter: brightness(1.06); }
+    .cta-qr:active { transform: scale(0.985); }
+    .cta-qr-subtext { color: var(--cta-qr-sub); }
 
     .tile-item {
       background: var(--tile-bg);
@@ -613,13 +642,18 @@
         <span id="mainQuickShareLabel">ส่งรูปนามบัตร (AirDrop / Quick Share)</span>
       </button>
 
-      <!-- Secondary CTA: Show QR Code -->
-      <button id="openQrBtn" type="button" class="cta-secondary w-full py-3 px-4 rounded-2xl flex items-center justify-center gap-2.5 text-[14.5px] font-semibold">
-        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 013.75 9.375v-4.5zM3.75 14.625c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5a1.125 1.125 0 01-1.125-1.125v-4.5zM13.5 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 0113.5 9.375v-4.5z" />
-          <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 6.75h.75v.75h-.75v-.75zM6.75 16.5h.75v.75h-.75v-.75zM16.5 6.75h.75v.75h-.75v-.75zM13.5 13.5h.75v.75h-.75v-.75zM13.5 19.5h.75v.75h-.75v-.75zM19.5 13.5h.75v.75h-.75v-.75zM19.5 19.5h.75v.75h-.75v-.75zM16.5 16.5h.75v.75h-.75v-.75z" />
-        </svg>
-        <span>แสดง QR Code</span>
+      <!-- High-Contrast CTA: Unified QR Code (Scan to Save E-Card or Contact) -->
+      <button id="openQrBtn" type="button" class="cta-qr w-full py-3 px-4 rounded-2xl flex flex-col items-center justify-center gap-0.5 text-center">
+        <span class="flex items-center justify-center gap-2 text-[14.5px] sm:text-[15px] font-bold leading-snug">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 013.75 9.375v-4.5zM3.75 14.625c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5a1.125 1.125 0 01-1.125-1.125v-4.5zM13.5 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 0113.5 9.375v-4.5z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 6.75h.75v.75h-.75v-.75zM6.75 16.5h.75v.75h-.75v-.75zM16.5 6.75h.75v.75h-.75v-.75zM13.5 13.5h.75v.75h-.75v-.75zM13.5 19.5h.75v.75h-.75v-.75zM19.5 13.5h.75v.75h-.75v-.75zM19.5 19.5h.75v.75h-.75v-.75zM16.5 16.5h.75v.75h-.75v-.75z" />
+          </svg>
+          <span>สแกนรับนามบัตร &amp; เซฟเบอร์ (QR Code)</span>
+        </span>
+        <span class="cta-qr-subtext text-[11.5px] font-normal leading-tight">
+          ผู้รับเลือกบันทึกรูปนามบัตร หรือ เซฟเบอร์ลงเครื่องได้ทันที
+        </span>
       </button>
 
       <!-- Dynamic Quick Contact Row: Only enabled & populated channels -->
@@ -659,11 +693,11 @@
   </main>
 
   <!-- ======================================================================
-       MODAL 1: QR CODE MODAL (Default Tab: E-Card | Clean Production UI)
+       MODAL 1: UNIFIED SINGLE QR CODE MODAL (With Live E-Card Preview)
        ====================================================================== -->
   <div id="qrModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
     <div class="themed-modal rounded-3xl max-w-sm w-full p-5 shadow-2xl relative animate-fade-up max-h-[92dvh] overflow-y-auto thin-scroll">
-      <div class="flex items-center justify-between mb-3.5">
+      <div class="flex items-center justify-between mb-3">
         <div class="min-w-0 pr-2">
           <h3 class="text-base font-bold modal-title-color">QR Code นามบัตร</h3>
           <p id="qrOwnerSubtitle" class="text-xs modal-sub-color truncate"></p>
@@ -673,29 +707,52 @@
         </button>
       </div>
 
-      <div class="modal-tab-track grid grid-cols-2 gap-1.5 p-1 rounded-2xl mb-4">
-        <button id="tabQrEcard" type="button" class="modal-tab-active py-2 px-3 rounded-xl text-xs font-semibold shadow-sm transition">
-          E-Card
-        </button>
-        <button id="tabQrVcard" type="button" class="modal-tab-idle py-2 px-3 rounded-xl text-xs font-semibold transition">
-          สแกนบันทึกเบอร์
-        </button>
-      </div>
-
-      <div class="flex flex-col items-center">
-        <div class="p-3.5 bg-white rounded-2xl border-2 border-slate-200/80 shadow-inner">
-          <canvas id="qrCanvas" width="280" height="280" class="w-52 h-52 sm:w-56 sm:h-56 block"></canvas>
+      <!-- Real E-Card Live Preview -->
+      <div class="mb-3.5">
+        <div class="flex items-center justify-center gap-1.5 text-[11px] font-semibold modal-sub-color mb-1.5">
+          <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 9h3.75M15 12h3.75M15 15h3.75M4.5 19.5h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5zm6-10.125a1.875 1.875 0 11-3.75 0 1.875 1.875 0 013.75 0zm1.294 6.336a6.721 6.721 0 01-3.17.789 6.721 6.721 0 01-3.168-.789 3.376 3.376 0 016.338 0z" />
+          </svg>
+          <span>ตัวอย่างนามบัตรจริง (Preview)</span>
         </div>
-        <p id="qrCaptionText" class="qr-caption-themed mt-3.5 text-center text-xs sm:text-sm font-semibold leading-relaxed px-2">
-          สแกนเพื่อเปิด E-Card และบันทึกรูปลงเครื่องทันที
-        </p>
+        <div class="rounded-2xl overflow-hidden border border-slate-200/80 shadow-md bg-white">
+          <img id="qrCardPreviewImg" alt="ตัวอย่างนามบัตรจริง" class="savable-card-img w-full h-auto block" />
+        </div>
       </div>
 
-      <button id="downloadQrBtn" type="button" class="mt-4 cta-primary w-full py-3 px-4 rounded-2xl text-sm font-semibold flex items-center justify-center gap-2">
+      <!-- Single Unified QR Code -->
+      <div class="flex flex-col items-center">
+        <div class="p-3 bg-white rounded-2xl border-2 border-slate-200/80 shadow-inner">
+          <canvas id="qrCanvas" width="280" height="280" class="w-48 h-48 sm:w-52 sm:h-52 block"></canvas>
+        </div>
+
+        <div class="mt-3 w-full rounded-2xl p-3 text-center modal-tab-track">
+          <p id="qrCaptionText" class="qr-caption-themed text-xs font-bold mb-1.5">
+            สแกน QR Code เพื่อให้ผู้รับเลือกได้ทันที:
+          </p>
+          <div class="flex items-center justify-center flex-wrap gap-1.5 text-[11px] font-semibold">
+            <span class="tile-badge-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-full">
+              <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5z" />
+              </svg>
+              <span>บันทึกรูปนามบัตร</span>
+            </span>
+            <span class="modal-sub-color font-normal">หรือ</span>
+            <span class="tile-badge-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-full">
+              <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M18 7.5v3m0 0v3m0-3h3m-3 0h-3m-2.25-4.125a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zM3 19.235v-.11a6.375 6.375 0 0112.75 0v.109A12.318 12.318 0 019.374 21c-2.331 0-4.512-.645-6.374-1.766z" />
+              </svg>
+              <span>เซฟเบอร์ลงเครื่อง</span>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <button id="downloadQrBtn" type="button" class="mt-3.5 cta-primary w-full py-3 px-4 rounded-2xl text-sm font-semibold flex items-center justify-center gap-2">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
         </svg>
-        <span>บันทึก QR (PNG)</span>
+        <span>บันทึก QR Code (PNG)</span>
       </button>
     </div>
   </div>
@@ -758,14 +815,14 @@
   </div>
 
   <!-- ======================================================================
-       MODAL 3: RECIPIENT E-CARD MODE (?u=...&card=1)
+       MODAL 3: RECIPIENT E-CARD & CONTACT CHOICE MODE (?u=...&card=1)
        ====================================================================== -->
   <div id="ecardModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-[#0F172A] text-white rounded-3xl max-w-md w-full p-5 shadow-2xl border border-white/15 relative my-auto max-h-[92dvh] overflow-y-auto thin-scroll animate-fade-up">
       <div class="flex items-center justify-between mb-3">
         <span class="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300">
           <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
-          <span>E-Card พร้อมบันทึก</span>
+          <span>เลือกบันทึกนามบัตร หรือ เซฟเบอร์</span>
         </span>
         <button id="closeEcardBtn" type="button" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition" aria-label="ปิด">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -773,38 +830,50 @@
       </div>
 
       <h3 id="ecardOwnerHeading" class="text-lg sm:text-xl font-bold text-center text-white"></h3>
-      <p class="text-xs text-slate-300 text-center mt-1 mb-4">
-        กดปุ่มด้านล่างเพื่อบันทึกรูป หรือแตะค้างที่รูปเพื่อเซฟลงอัลบั้ม
+      <p class="text-xs text-slate-300 text-center mt-1 mb-3.5">
+        เลือกรับข้อมูลที่ต้องการ: บันทึกรูปนามบัตร หรือ เซฟเบอร์เข้าสมุดโทรศัพท์
       </p>
 
       <div class="rounded-2xl overflow-hidden border border-white/20 shadow-2xl bg-slate-900">
         <img id="ecardPreviewImg" alt="นามบัตรดิจิทัล" class="savable-card-img w-full h-auto block" />
       </div>
 
-      <p id="ecardPlatformTip" class="text-[11px] text-sky-300/90 text-center mt-2.5">
+      <p id="ecardPlatformTip" class="text-[11px] text-sky-300/90 text-center mt-2">
         แตะค้างที่รูปด้านบนเพื่อ "บันทึกลงแอปรูปภาพ" ได้โดยตรง
       </p>
 
-      <a id="ecardOpenInChromeBtn" href="#" class="hidden mt-3.5 w-full py-3 px-4 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 shadow-lg transition active:scale-95">
+      <a id="ecardOpenInChromeBtn" href="#" class="hidden mt-3 w-full py-3 px-4 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 shadow-lg transition active:scale-95">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
         </svg>
-        <span>เปิดใน Google Chrome เพื่อบันทึกรูปทันที</span>
+        <span>เปิดใน Google Chrome เพื่อบันทึกรูป / เซฟเบอร์ทันที</span>
       </a>
 
-      <button id="ecardSaveBtn" type="button" class="mt-4 cta-primary w-full py-3.5 px-4 rounded-2xl text-sm sm:text-[15px] font-semibold flex items-center justify-center gap-2 shadow-lg">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
-        </svg>
-        <span>บันทึกรูปนามบัตร</span>
-      </button>
+      <div class="mt-3.5 space-y-2.5">
+        <!-- Recipient Choice 1: Save E-Card Image -->
+        <button id="ecardSaveBtn" type="button" class="cta-primary w-full py-3.5 px-4 rounded-2xl text-sm sm:text-[15px] font-semibold flex items-center justify-center gap-2 shadow-lg">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+          </svg>
+          <span>บันทึกรูปนามบัตร (E-Card)</span>
+        </button>
 
-      <button id="ecardViewFullBtn" type="button" class="mt-2.5 w-full py-2.5 px-4 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 text-slate-100 text-xs sm:text-sm font-medium flex items-center justify-center gap-2 transition active:scale-95">
-        <svg class="w-4 h-4 text-sky-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M15 9h3.75M15 12h3.75M15 15h3.75M4.5 19.5h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5zm6-10.125a1.875 1.875 0 11-3.75 0 1.875 1.875 0 013.75 0zm1.294 6.336a6.721 6.721 0 01-3.17.789 6.721 6.721 0 01-3.168-.789 3.376 3.376 0 016.338 0z" />
-        </svg>
-        <span>ดูหน้านามบัตรเต็ม</span>
-      </button>
+        <!-- Recipient Choice 2: Save Contact (.vcf) to Phonebook -->
+        <button id="ecardSaveVcardBtn" type="button" class="cta-qr w-full py-3.5 px-4 rounded-2xl text-sm sm:text-[15px] font-semibold flex items-center justify-center gap-2 shadow-lg">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M18 7.5v3m0 0v3m0-3h3m-3 0h-3m-2.25-4.125a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zM3 19.235v-.11a6.375 6.375 0 0112.75 0v.109A12.318 12.318 0 019.374 21c-2.331 0-4.512-.645-6.374-1.766z" />
+          </svg>
+          <span>เซฟเบอร์ติดต่อลงเครื่อง (เพิ่มรายชื่อ)</span>
+        </button>
+
+        <!-- Secondary Option: View Full Interactive Card -->
+        <button id="ecardViewFullBtn" type="button" class="w-full py-2.5 px-4 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 text-slate-100 text-xs sm:text-sm font-medium flex items-center justify-center gap-2 transition active:scale-95">
+          <svg class="w-4 h-4 text-sky-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 9h3.75M15 12h3.75M15 15h3.75M4.5 19.5h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5zm6-10.125a1.875 1.875 0 11-3.75 0 1.875 1.875 0 013.75 0zm1.294 6.336a6.721 6.721 0 01-3.17.789 6.721 6.721 0 01-3.168-.789 3.376 3.376 0 016.338 0z" />
+          </svg>
+          <span>ดูหน้านามบัตรเต็ม / กดโทร-ส่งเมล</span>
+        </button>
+      </div>
     </div>
   </div>
 
@@ -2467,7 +2536,6 @@
     // =========================================================================
     let currentStaff = null;
     let currentTheme = "minimal";
-    let currentQrMode = "ecard";
     let editModalMode = "edit"; // "edit" | "add"
     let pendingConfirmAction = null;
     let cachedLogoImg = null;
@@ -3513,12 +3581,15 @@
     // =========================================================================
     function buildVCardString(staff) {
       const vis = getVisibleContactData(staff);
-      const fullName = staff.nameTh || staff.cardNameTh;
+      const fullName = (staff.cardNameTh || staff.nameTh || "").trim();
+      const nameParts = fullName.split(/\s+/);
+      const firstName = nameParts[0] || fullName;
+      const lastName = nameParts.slice(1).join(" ");
       const lines = [
         "BEGIN:VCARD",
         "VERSION:3.0",
         `FN;CHARSET=UTF-8:${fullName}`,
-        `N;CHARSET=UTF-8:${fullName};;;;`,
+        `N;CHARSET=UTF-8:${lastName};${firstName};;;`,
         `ORG;CHARSET=UTF-8:${AGENCY_CONFIG.deptTh};${AGENCY_CONFIG.bureauTh}`,
         `TITLE;CHARSET=UTF-8:${staff.positionTh}`,
       ];
@@ -3533,6 +3604,22 @@
       lines.push(`URL:${buildStaffUrl(staff)}`);
       lines.push("END:VCARD");
       return lines.join("\r\n");
+    }
+
+    function downloadVCardFile(staff) {
+      const target = staff || currentStaff;
+      const vcardText = buildVCardString(target);
+      const safeName = (target.cardNameTh || target.nameTh || "Contact").replace(/\s+/g, "_");
+      const filename = `${safeName}.vcf`;
+      const blob = new Blob([vcardText], { type: "text/vcard;charset=utf-8" });
+
+      if (isAndroidDevice() && isInAppBrowser()) {
+        showToast("กรุณากดปุ่มสีเหลือง 'เปิดใน Google Chrome' เพื่อเซฟเบอร์เข้าเครื่องได้ทันที");
+        return;
+      }
+
+      triggerBlobDownload(blob, filename);
+      showToast("กำลังเปิดไฟล์รายชื่อ กด 'บันทึก' เพื่อเซฟเบอร์ลงสมุดโทรศัพท์");
     }
 
     async function drawQrToCanvas(text) {
@@ -3584,22 +3671,18 @@
     }
 
     async function refreshQrModal() {
-      document.getElementById("qrOwnerSubtitle").textContent = currentStaff.cardNameTh || currentStaff.nameTh;
-      const tabEcard = document.getElementById("tabQrEcard");
-      const tabVcard = document.getElementById("tabQrVcard");
-      const caption = document.getElementById("qrCaptionText");
+      const displayName = currentStaff.cardNameTh || currentStaff.nameTh;
+      document.getElementById("qrOwnerSubtitle").textContent = currentStaff.positionTh
+        ? `${displayName} • ${currentStaff.positionTh}`
+        : displayName;
 
-      if (currentQrMode === "ecard") {
-        tabEcard.className = "modal-tab-active py-2 px-3 rounded-xl text-xs font-semibold shadow-sm transition";
-        tabVcard.className = "modal-tab-idle py-2 px-3 rounded-xl text-xs font-semibold transition";
-        caption.textContent = "สแกนเพื่อเปิด E-Card และบันทึกรูปลงเครื่องทันที";
-        await drawQrToCanvas(buildStaffUrl(currentStaff, "card"));
-      } else {
-        tabVcard.className = "modal-tab-active py-2 px-3 rounded-xl text-xs font-semibold shadow-sm transition";
-        tabEcard.className = "modal-tab-idle py-2 px-3 rounded-xl text-xs font-semibold transition";
-        caption.textContent = "สแกนด้วยกล้องมือถือเพื่อบันทึกข้อมูลติดต่อทันที";
-        await drawQrToCanvas(buildVCardString(currentStaff));
-      }
+      // Render real E-Card preview + single unified QR code concurrently
+      const [cardDataUrl] = await Promise.all([
+        renderOfficialECardPng(currentStaff),
+        drawQrToCanvas(buildStaffUrl(currentStaff, "card"))
+      ]);
+      const previewEl = document.getElementById("qrCardPreviewImg");
+      if (previewEl) previewEl.src = cardDataUrl;
     }
 
     async function downloadLabeledQrPng() {
@@ -3645,11 +3728,8 @@
 
       ctx.fillStyle = currentTheme === "luxury" ? "#8F6B1C" : "#1B2B7B";
       ctx.textAlign = "center";
-      ctx.font = '700 22px "Sarabun", sans-serif';
-      const cap = currentQrMode === "ecard"
-        ? "สแกนเพื่อเปิด E-Card และบันทึกรูปลงเครื่องทันที"
-        : "สแกนด้วยกล้องมือถือเพื่อบันทึกเบอร์ติดต่อ";
-      ctx.fillText(cap, W / 2, 610);
+      ctx.font = '700 21px "Sarabun", sans-serif';
+      ctx.fillText("สแกนเพื่อบันทึกรูปนามบัตร หรือ เซฟเบอร์ติดต่อ", W / 2, 610);
 
       ctx.fillStyle = "#64748B";
       ctx.font = '500 17px "Sarabun", sans-serif';
@@ -3679,7 +3759,6 @@
     // 10. MODALS CONTROL (QR / AirDrop / E-Card / Confirm)
     // =========================================================================
     async function openQrModal() {
-      currentQrMode = "ecard";
       document.getElementById("qrModal").classList.remove("hidden");
       await refreshQrModal();
     }
@@ -4057,7 +4136,7 @@
           const el = docClone.querySelector(`#${id}`);
           if (el) el.classList.add("hidden");
         });
-        ["airdropCardPreviewImg", "ecardPreviewImg"].forEach(id => {
+        ["qrCardPreviewImg", "airdropCardPreviewImg", "ecardPreviewImg"].forEach(id => {
           const img = docClone.querySelector(`#${id}`);
           if (img) img.removeAttribute("src");
         });
@@ -4163,11 +4242,9 @@
         showToast(ok ? "คัดลอกลิงก์นามบัตรเรียบร้อยแล้ว" : "ไม่สามารถคัดลอกได้");
       });
 
-      // QR Modal Events
+      // Unified QR Modal Events
       document.getElementById("closeQrBtn").addEventListener("click", closeQrModal);
       document.getElementById("qrModal").addEventListener("click", (e) => { if (e.target.id === "qrModal") closeQrModal(); });
-      document.getElementById("tabQrEcard").addEventListener("click", () => { currentQrMode = "ecard"; refreshQrModal(); });
-      document.getElementById("tabQrVcard").addEventListener("click", () => { currentQrMode = "vcard"; refreshQrModal(); });
       document.getElementById("downloadQrBtn").addEventListener("click", downloadLabeledQrPng);
 
       // AirDrop / Quick Share Modal Events
@@ -4176,11 +4253,12 @@
       document.getElementById("airdropNativeShareBtn").addEventListener("click", () => saveOrShareECardImage(true));
       document.getElementById("airdropDownloadPngBtn").addEventListener("click", () => saveOrShareECardImage(false));
 
-      // E-Card Modal Events (?card=1)
+      // E-Card & Contact Choice Modal Events (?card=1)
       document.getElementById("closeEcardBtn").addEventListener("click", closeEcardModal);
       document.getElementById("ecardViewFullBtn").addEventListener("click", closeEcardModal);
       document.getElementById("ecardModal").addEventListener("click", (e) => { if (e.target.id === "ecardModal") closeEcardModal(); });
       document.getElementById("ecardSaveBtn").addEventListener("click", () => saveOrShareECardImage(isIOSDevice()));
+      document.getElementById("ecardSaveVcardBtn").addEventListener("click", () => downloadVCardFile(currentStaff));
 
       // Directory Events
       document.getElementById("quickStaffSelect").addEventListener("change", (e) => {
